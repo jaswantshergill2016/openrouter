@@ -17,13 +17,21 @@ export class Gemini extends BaseLlm {
             }))
         });
 
+        if (!response.usageMetadata?.candidatesTokenCount || !response.usageMetadata?.promptTokenCount) {
+            throw new Error("Gemini response missing usage metadata");
+        }
+
+        if (!response.text) {
+            throw new Error("Gemini response missing text content");
+        }
+
         return {
-            outputTokensConsumed: response.usageMetadata?.candidatesTokenCount!,
-            inputTokensConsumed: response.usageMetadata?.promptTokenCount!,
+            outputTokensConsumed: response.usageMetadata.candidatesTokenCount,
+            inputTokensConsumed: response.usageMetadata.promptTokenCount,
             completions: {
                 choices: [{
                     message: {
-                        content: response.text!
+                        content: response.text
                     }
                 }]
             }

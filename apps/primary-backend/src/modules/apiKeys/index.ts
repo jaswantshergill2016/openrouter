@@ -25,35 +25,52 @@ export const app = new Elysia({ prefix: "api-keys" })
             userId: decoded.userId as string
         }
     })
-    .post("/", async ({ userId, body }) => {
-        const { apiKey, id } = await ApiKeyService.createApiKey(body.name, Number(userId))
-        return {
-            id,
-            apiKey
+    .post("/", async ({ userId, body, status }) => {
+        try {
+            const { apiKey, id } = await ApiKeyService.createApiKey(body.name, Number(userId))
+            return {
+                id,
+                apiKey
+            }
+        } catch (e) {
+            console.error("Failed to create API key:", e);
+            return status(411, {
+                message: "Updating api key unsuccessful"
+            })
         }
     }, {
         body: ApiKeyModel.createApiKeySchema,
         response: {
-            200: ApiKeyModel.createApiKeyReponse
+            200: ApiKeyModel.createApiKeyReponse,
+            411: ApiKeyModel.disableApiKeyResponseFailedSchema
         }
     })
-    .get("/", async ({ userId }) => {
-        const apiKeys = await ApiKeyService.getApiKeys(Number(userId));
-        return {
-            apiKeys: apiKeys
+    .get("/", async ({ userId, status }) => {
+        try {
+            const apiKeys = await ApiKeyService.getApiKeys(Number(userId));
+            return {
+                apiKeys: apiKeys
+            }
+        } catch (e) {
+            console.error("Failed to fetch API keys:", e);
+            return status(411, {
+                message: "Updating api key unsuccessful"
+            })
         }
     }, {
         response: {
-            200: ApiKeyModel.getApiKeysResponseSchema
+            200: ApiKeyModel.getApiKeysResponseSchema,
+            411: ApiKeyModel.disableApiKeyResponseFailedSchema
         }
     })
-    .put("/", ({ body, userId, status }) => {
+    .put("/", async ({ body, userId, status }) => {
         try {
-            ApiKeyService.updateApiKeyDisabled(Number(body.id), Number(userId), body.disabled);
+            await ApiKeyService.updateApiKeyDisabled(Number(body.id), Number(userId), body.disabled);
             return {
                 message: "Updated api key successfully"
             }
         } catch(e) {
+            console.error("Failed to update API key:", e);
             return status(411, {
                 message: "Updating api key unsuccessful"
             })
@@ -72,6 +89,7 @@ export const app = new Elysia({ prefix: "api-keys" })
                 message: "Api key deleted successfully"
             }
         } catch(e) {
+            console.error("Failed to delete API key:", e);
             return status(411,{
                 message: "Api key deletetion failed"
             })

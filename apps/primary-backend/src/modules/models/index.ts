@@ -4,9 +4,14 @@ import { ModelsService } from "./service";
 
 export const app = new Elysia({ prefix: "models" })
     .get("/", async () => {
-        const models = await ModelsService.getModels();
-        return {
-            models
+        try {
+            const models = await ModelsService.getModels();
+            return {
+                models
+            }
+        } catch (e) {
+            console.error("Failed to fetch models:", e);
+            throw e;
         }
     }, {
         response: {
@@ -14,9 +19,14 @@ export const app = new Elysia({ prefix: "models" })
         }
     })
     .get("/providers", async () => {
-        const providers = await ModelsService.getProviders();
-        return {
-            providers
+        try {
+            const providers = await ModelsService.getProviders();
+            return {
+                providers
+            }
+        } catch (e) {
+            console.error("Failed to fetch providers:", e);
+            throw e;
         }
     }, {
         response: {
@@ -24,9 +34,14 @@ export const app = new Elysia({ prefix: "models" })
         }
     })
     .get("/:id/providers", async ({ params: { id } }) => {
-        const providers = await ModelsService.getModelProviders(Number(id));
-        return {
-            providers
+        try {
+            const providers = await ModelsService.getModelProviders(Number(id));
+            return {
+                providers
+            }
+        } catch (e) {
+            console.error("Failed to fetch model providers:", e);
+            throw e;
         }
     }, {
         response: {

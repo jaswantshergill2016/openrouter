@@ -33,6 +33,7 @@ export const app = new Elysia({ prefix: "payments" })
                 credits
             }
         } catch (e) {
+            console.error("Onramp failed:", e);
             return status(411, {
                 message: "Onramp failed" as const
             })
