@@ -6,9 +6,11 @@ const ALPHABET_SET = "zxcvbnmasdfghjklqwertyuiopZXCVBNMASDFGHJKLQWERTYUIOP123456
 export abstract class ApiKeyService {
 
     static createRandomApiKey() {
+        const randomBytes = new Uint8Array(API_KEY_LENGTH);
+        crypto.getRandomValues(randomBytes);
         let suffixKey = "";
         for (let i = 0; i < API_KEY_LENGTH; i++) {
-            suffixKey += ALPHABET_SET[Math.floor(Math.random() * ALPHABET_SET.length)]
+            suffixKey += ALPHABET_SET[randomBytes[i]! % ALPHABET_SET.length];
         }
         return `sk-or-v1-${suffixKey}`
     }
@@ -43,7 +45,7 @@ export abstract class ApiKeyService {
 
         return apiKeys.map(apiKey => ({
             id: apiKey.id.toString(),
-            apiKey: apiKey.apiKey,
+            apiKey: `${apiKey.apiKey.slice(0, 12)}...${apiKey.apiKey.slice(-4)}`,
             name: apiKey.name,
             credisConsumed: apiKey.creditsConsumed,
             lastUsed: apiKey.lastUsed,

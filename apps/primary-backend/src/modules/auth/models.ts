@@ -2,8 +2,8 @@ import { t } from 'elysia'
 
 export namespace AuthModel {
     export const signinSchema = t.Object({
-        email: t.String(),
-        password: t.String()
+        email: t.String({ format: 'email' }),
+        password: t.String({ minLength: 8 })
     })
 
     export type signInSchema = typeof signinSchema.static
@@ -21,8 +21,8 @@ export namespace AuthModel {
     export type signinFailureSchema = typeof signinFailureSchema.static;
 
     export const signupSchema = t.Object({
-        email: t.String(),
-        password: t.String()
+        email: t.String({ format: 'email' }),
+        password: t.String({ minLength: 8 })
     })
 
     export type signupSchema = typeof signinSchema.static
