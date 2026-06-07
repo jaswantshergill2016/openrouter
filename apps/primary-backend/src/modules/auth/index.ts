@@ -17,7 +17,6 @@ export const app = new Elysia({ prefix: "auth" })
                 id: userId
             }
         } catch(e) {
-            console.log(e)
             return status(400, {
                 message: "Error while signing up"
             })
@@ -40,6 +39,8 @@ export const app = new Elysia({ prefix: "auth" })
             auth.set({
                 value: token,
                 httpOnly: true,
+                secure: true,
+                sameSite: "lax",
                 maxAge: 7 * 86400,
             })
 

@@ -1,4 +1,5 @@
 import bearer from "@elysiajs/bearer";
+import { cors } from "@elysiajs/cors";
 import { prisma } from "db";
 import { Elysia, t } from "elysia";
 import { Conversation } from "./types";
@@ -9,7 +10,10 @@ import { LlmResponse } from "./llms/Base";
 
 const app = new Elysia()
 .use(bearer())
-.use(openapi());
+.use(cors({
+    origin: process.env.CORS_ORIGIN || "http://localhost:3001",
+    credentials: true,
+}))
 .post("/api/v1/chat/completions", async ({ status, bearer: apiKey, body }) => {
   const model = body.model;
   const [_companyName, providerModelName] = model.split("/");
@@ -57,7 +61,9 @@ const app = new Elysia()
     }
   })
 
-  const provider = providers[Math.floor(Math.random() * providers.length)];
+  const randomIndex = new Uint32Array(1);
+  crypto.getRandomValues(randomIndex);
+  const provider = providers[randomIndex[0]! % providers.length];
 
   let response: LlmResponse | null = null
   if (provider.provider.name === "Google API") {
@@ -83,8 +89,7 @@ const app = new Elysia()
   }
 
   const creditsUsed = (response.inputTokensConsumed * provider.inputTokenCost + response.outputTokensConsumed * provider.outputTokenCost) / 10;
-  console.log(creditsUsed);
-  const res = await prisma.user.update({
+  await prisma.user.update({
     where: {
       id: apiKeyDb.user.id
     },
@@ -94,8 +99,7 @@ const app = new Elysia()
       }
     }
   });
-  console.log(res)
-  const res2 = await prisma.apiKey.update({
+  await prisma.apiKey.update({
     where: {
       apiKey: apiKey
     }, 
@@ -105,7 +109,6 @@ const app = new Elysia()
       }
     }
   })
-  console.log(res2)
 
   return response;
 }, {
