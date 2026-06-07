@@ -2,10 +2,8 @@ import bearer from "@elysiajs/bearer";
 import { prisma } from "db";
 import { Elysia, t } from "elysia";
 import { Conversation } from "./types";
-import { Gemini } from "./llms/Gemini";
-import { OpenAi } from "./llms/Openai";
-import { Claude } from "./llms/Claude";
 import { LlmResponse } from "./llms/Base";
+import { getLlmForProvider } from "./llms/registry";
 
 const app = new Elysia()
 .use(bearer())
@@ -59,28 +57,14 @@ const app = new Elysia()
 
   const provider = providers[Math.floor(Math.random() * providers.length)];
 
-  let response: LlmResponse | null = null
-  if (provider.provider.name === "Google API") {
-    response = await Gemini.chat(providerModelName, body.messages)
-  }
-
-  if (provider.provider.name === "Google Vertex") {
-    response = await Gemini.chat(providerModelName, body.messages)
-  }
-  
-  if (provider.provider.name === "OpenAI") {
-    response = await OpenAi.chat(providerModelName, body.messages)
-  }
-  
-  if (provider.provider.name === "Claude API") {
-    response = await Claude.chat(providerModelName, body.messages)
-  }
-
-  if (!response) {
+  const LlmClass = getLlmForProvider(provider.provider.name);
+  if (!LlmClass) {
     return status(403, {
       message: "No provider found for this model"
-    }) 
+    })
   }
+
+  const response: LlmResponse = await LlmClass.chat(providerModelName, body.messages);
 
   const creditsUsed = (response.inputTokensConsumed * provider.inputTokenCost + response.outputTokensConsumed * provider.outputTokenCost) / 10;
   console.log(creditsUsed);
