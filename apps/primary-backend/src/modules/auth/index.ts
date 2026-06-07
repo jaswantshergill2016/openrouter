@@ -17,7 +17,7 @@ export const app = new Elysia({ prefix: "auth" })
                 id: userId
             }
         } catch(e) {
-            console.log(e)
+            console.error("Sign-up failed:", e);
             return status(400, {
                 message: "Error while signing up"
             })
@@ -30,7 +30,17 @@ export const app = new Elysia({ prefix: "auth" })
         }
     })
     .post("/sign-in", async ({ jwt, body, status, cookie: { auth } }) => {
-        const { correctCredentials, userId } = await AuthService.signin(body.email, body.password)
+        let result;
+        try {
+            result = await AuthService.signin(body.email, body.password);
+        } catch (e) {
+            console.error("Sign-in failed:", e);
+            return status(403, {
+                message: "Incorrect credentials"
+            });
+        }
+
+        const { correctCredentials, userId } = result;
         if (correctCredentials && userId) {
             const token = await jwt.sign({ userId })
             if (!auth) {
@@ -74,13 +84,20 @@ export const app = new Elysia({ prefix: "auth" })
         }
     })
     .get("/profile", async({ userId, status }) => {
-        const userData = await AuthService.getUserDetails(Number(userId));
-        if (!userData) {
+        try {
+            const userData = await AuthService.getUserDetails(Number(userId));
+            if (!userData) {
+                return status(400, {
+                    message: "Error while fetching user details"
+                })
+            }
+            return userData
+        } catch (e) {
+            console.error("Failed to fetch user profile:", e);
             return status(400, {
                 message: "Error while fetching user details"
             })
         }
-        return userData
     }, {
         response: {
             200: AuthModel.profileResponseSchema,

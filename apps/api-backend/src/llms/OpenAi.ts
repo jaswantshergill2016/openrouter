@@ -15,9 +15,13 @@ export class OpenAi extends BaseLlm {
             }))
         });
 
+        if (!response.usage) {
+            throw new Error("OpenAI response missing usage data");
+        }
+
         return {
-            inputTokensConsumed: response.usage?.input_tokens!,
-            outputTokensConsumed: response.usage?.output_tokens!,
+            inputTokensConsumed: response.usage.input_tokens,
+            outputTokensConsumed: response.usage.output_tokens,
             completions: {
                 choices: [{
                     message: {
